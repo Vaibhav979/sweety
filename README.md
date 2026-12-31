@@ -38,8 +38,15 @@ Use `npm run db:migrate` on a fresh database to apply both migrations. For an ex
 
 The date must be a real calendar date in YYYY-MM-DD format, not later than today's UTC date (a documented timezone assumption for this MVP). Values must be integer JSON numbers between 40 and 600. Valid slots: MORNING_FASTING, AFTER_BREAKFAST, AFTER_LUNCH, AFTER_DINNER. Owner identity comes exclusively from the verified JWT; extra request fields are rejected. Returns 200 with a message and the stored reading. Duplicate slots return 409 via the database unique constraint; invalid inputs return 400 with field errors; unauthenticated requests return 401 and non-patient roles return 403. Express 5 forwards rejected async controllers to the shared error handler.
 
+Other readings endpoints (same patient Bearer JWT):
+- GET /api/readings: returns 200 with a data array ordered by date descending and slot ascending. Optional `?date=YYYY-MM-DD` filters one date. Empty results return an empty array.
+- GET /api/readings/:id: returns 200 with the owned reading.
+- PATCH /api/readings/:id: accepts a non-empty subset of date, slot and value, returns 200 with the updated reading. Reuses create validation and rejects unknown fields.
+- DELETE /api/readings/:id: returns 204 with no body.
+
+Invalid UUIDs or query/body values return 400; missing or other-user readings return the same 404. Each Prisma query includes the authenticated userId, and a conflicting update returns 409.
+
 ## Next implementation milestones
-- Add authenticated view, edit and delete operations; scope every query by the verified token userId.
 - Build daily, month-to-date and previous-month report queries, handle empty states and show daily slot details.
 - Build reading forms, lists and report UI; add validation, ownership and report tests.
 - Complete demo seed with fictional readings, screenshots and README notes; review and make repository public before submitting.
