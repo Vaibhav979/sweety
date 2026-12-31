@@ -6,6 +6,7 @@ import {Prisma} from '@prisma/client';
 import {AppError} from './AppError';
 import authRoutes from './authservice/auth.routes';
 import readingsRoutes from './readings/readings.routes';
+import reportsRoutes from './reports/reports.routes';
 const app=express();
 app.disable('x-powered-by');
 app.use(helmet());
@@ -14,7 +15,7 @@ app.use(cookieParser());
 app.get('/api/health',(_req,res)=>res.json({status:'ok'}));
 app.use('/api/auth',authRoutes);
 app.use('/api/readings',readingsRoutes);
-// TODO: mount the reports router here. Every handler must use req.user.id.
+app.use('/api/reports',reportsRoutes);
 app.use((_req,res)=>res.status(404).json({message:'Not found'}));
 export function errorHandler(err:unknown,_req:Request,res:Response,next:NextFunction) {
   if(res.headersSent) return next(err);
