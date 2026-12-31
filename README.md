@@ -10,11 +10,16 @@ Requires Node.js 22 or newer and PostgreSQL; Docker Compose is an optional local
 
 1. In the repository root, run `docker compose up -d db`, or create a local PostgreSQL database yourself.
 2. In `server/`, run `npm ci`, copy `.env.example` to `.env`, and set DATABASE_URL for your local database. Generate a unique refresh secret using `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` and replace the example value.
-3. In `server/`: `npm run keys`, `npm run db:generate`, `npm run db:push`, then `npm run dev`. The API starts at http://localhost:5000. Optional `npm run seed` creates a local demo account; no readings yet.
+3. In `server/`: `npm run keys`, `npm run db:generate`, `npm run db:migrate`, then `npm run dev`. The API starts at http://localhost:5000. Optional `npm run seed` creates a local demo account; no readings yet.
 4. In a second terminal, enter `client/` and run `npm ci && npm run dev`. Open the Vite URL (typically http://localhost:5173). Vite proxies /api to the API.
-5. Run `npm run build` inside both folders. To run backend tests, use a separate disposable PostgreSQL database named with a **_test** suffix; run `npm run db:push` against it. With DATABASE_URL pointing to that test database and the usual local keys/refresh secret available, use `npm test` in server.
+5. Run `npm run build` inside both folders. To run backend tests, use a separate disposable PostgreSQL database named with a **_test** suffix; run `npm run db:migrate` against it. With DATABASE_URL pointing to that test database and the usual local keys/refresh secret available, use `npm test` in server.
 
 Never commit .env files, private keys, real patient data or credentials. Local Compose password and demo account are for local development only.
+
+## Readings schema and migrations
+`GlucoseReading` stores a calendar date (PostgreSQL DATE), one of four enum slots, and an integer mg/dL value. The composite unique constraint prevents duplicate slots per user per day (and thereby more than four readings). The migration adds a PostgreSQL CHECK for 40–600 mg/dL. Validate required/whole-number values and future dates in the API, with clear error messages.
+
+Use `npm run db:migrate` on a fresh database to apply both migrations. For an existing local database created using the older `db:push` setup, first back it up and verify it exactly matches the original User/Session schema and has no migration history; then from `server/` run `npx prisma migrate resolve --applied 20261231000100_auth_baseline --schema schema.prisma` before `npm run db:migrate`. Do not reset a database containing data. Use migrations rather than `db push` so the custom SQL constraint is applied.
 
 ## Authentication contract
 - POST /api/auth/register: name, email, password; server hashes password and returns safe profile.
@@ -24,7 +29,7 @@ Never commit .env files, private keys, real patient data or credentials. Local C
 - POST /api/auth/logout: revokes refresh session and clears cookie. Existing short-lived access JWT expires naturally.
 
 ## Next implementation milestones
-- Add a reading model and a database unique constraint on userId/date/slot. Build authenticated readings CRUD and validate date, slot and integer glucose bounds. Always derive userId from the verified token, never a client-supplied owner.
+- Build authenticated readings CRUD and validate date, slot and integer glucose bounds. Always derive userId from the verified token, never a client-supplied owner.
 - Build daily, month-to-date and previous-month report queries, handle empty states and show daily slot details.
 - Build reading forms, lists and report UI; add validation, ownership and report tests.
 - Complete demo seed with fictional readings, screenshots and README notes; review and make repository public before submitting.
