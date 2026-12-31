@@ -1,0 +1,6 @@
+{
+  "name":"sweety-server","version":"0.1.0","private":true,"type":"commonjs",
+  "scripts":{"dev":"tsx watch server.ts","build":"tsc","start":"node dist/server.js","db:generate":"prisma generate --schema schema.prisma","db:push":"prisma db push --schema schema.prisma","keys":"node scripts-keys.cjs","test":"vitest run","seed":"tsx seed.ts"},
+  "dependencies":{"@prisma/client":"6.19.3","bcrypt":"^6.0.0","cookie-parser":"^1.4.7","dotenv":"^17.4.2","express":"^5.2.1","express-rate-limit":"^8.5.2","helmet":"^8.2.0","jsonwebtoken":"^9.0.3","zod":"^4.4.3"},
+  "devDependencies":{"@types/bcrypt":"^6.0.0","@types/cookie-parser":"^1.4.10","@types/express":"^5.0.6","@types/jsonwebtoken":"^9.0.10","@types/node":"^24.0.0","@types/supertest":"^7.2.1","prisma":"6.19.3","supertest":"^7.2.2","tsx":"^4.20.0","typescript":"~5.9.3","vitest":"^4.1.10"}
+}
