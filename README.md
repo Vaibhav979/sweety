@@ -1,2 +1,33 @@
-# sweety
-Full-stack glucose tracker — Express, PostgreSQL, Prisma and React.
+# Sweety — foundation
+
+Starter for a personal blood-glucose tracker. This is **not yet the finished assignment**. The authentication backend is adapted from Vaibhav Singh Khati's existing [Auth Service](https://github.com/Vaibhav979/Auth-Service) (source commit 21f6e8b). It reuses bcrypt password hashing, JWT signing/verification, persistent sessions and role middleware; email verification/reset flows and admin listing were intentionally omitted because the required app has simple signup/login and private patient data.
+
+## Stack
+React + TypeScript + Vite, Express + TypeScript, PostgreSQL + Prisma. One API, not microservices.
+
+## Local setup
+Requires Node.js 22 or newer and PostgreSQL; Docker Compose is an optional local DB shortcut.
+
+1. In the repository root, run `docker compose up -d db`, or create a local PostgreSQL database yourself.
+2. In `server/`, run `npm ci`, copy `.env.example` to `.env`, and set DATABASE_URL for your local database. Generate a unique refresh secret using `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` and replace the example value.
+3. In `server/`: `npm run keys`, `npm run db:generate`, `npm run db:push`, then `npm run dev`. The API starts at http://localhost:5000. Optional `npm run seed` creates a local demo account; no readings yet.
+4. In a second terminal, enter `client/` and run `npm ci && npm run dev`. Open the Vite URL (typically http://localhost:5173). Vite proxies /api to the API.
+5. Run `npm run build` inside both folders. To run backend tests, use a separate disposable PostgreSQL database named with a **_test** suffix; run `npm run db:push` against it. With DATABASE_URL pointing to that test database and the usual local keys/refresh secret available, use `npm test` in server.
+
+Never commit .env files, private keys, real patient data or credentials. Local Compose password and demo account are for local development only.
+
+## Authentication contract
+- POST /api/auth/register: name, email, password; server hashes password and returns safe profile.
+- POST /api/auth/login: access JWT (15 minutes) in JSON, rotating refresh token (7 days) in HTTP-only cookie; hash stored in PostgreSQL.
+- POST /api/auth/refresh: transaction consumes old session and issues a new one; frontend keeps JWT in memory and refreshes on reload or 401.
+- GET /api/auth/me: Bearer JWT + user role middleware; returns only safe current-user data.
+- POST /api/auth/logout: revokes refresh session and clears cookie. Existing short-lived access JWT expires naturally.
+
+## Next implementation milestones
+- Add a reading model and a database unique constraint on userId/date/slot. Build authenticated readings CRUD and validate date, slot and integer glucose bounds. Always derive userId from the verified token, never a client-supplied owner.
+- Build daily, month-to-date and previous-month report queries, handle empty states and show daily slot details.
+- Build reading forms, lists and report UI; add validation, ownership and report tests.
+- Complete demo seed with fictional readings, screenshots and README notes; review and make repository public before submitting.
+
+## Notes
+This repository contains an adapted authentication foundation and project scaffold, not the complete assessment. AI assistance was used to adapt the starter and scaffold it; the remaining feature implementation and verification should be done and understood by the applicant. The production deployment should use HTTPS, its own secrets and safe database configuration; access-token revocation before expiry and stronger monitoring are future improvements.
