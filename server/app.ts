@@ -2,6 +2,7 @@ import express, {Request, Response, NextFunction} from 'express';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import {ZodError} from 'zod';
+import {Prisma} from '@prisma/client';
 import {AppError} from './AppError';
 import authRoutes from './authservice/auth.routes';
 const app=express();
@@ -13,11 +14,27 @@ app.get('/api/health',(_req,res)=>res.json({status:'ok'}));
 app.use('/api/auth',authRoutes);
 // TODO: mount readings and reports routers here. Every handler must use req.user.id.
 app.use((_req,res)=>res.status(404).json({message:'Not found'}));
-app.use((err:unknown,_req:Request,res:Response,_next:NextFunction)=>{
+export function errorHandler(err:unknown,_req:Request,res:Response,next:NextFunction) {
+  if(res.headersSent) return next(err);
   if(err instanceof ZodError) return res.status(400).json({message:'Validation error',errors:err.issues.map(i=>({field:i.path.join('.'),message:i.message}))});
   if(err instanceof AppError) return res.status(err.statusCode).json({message:err.message});
+  if(err instanceof Prisma.PrismaClientKnownRequestError) {
+    if(err.code==='P2002') {
+      const target=err.meta?.target;
+      const fields=Array.isArray(target)?target:[];
+      const isReadingDuplicate=['userId','date','slot'].every(field=>fields.includes(field)) ||
+        target==='GlucoseReading_userId_date_slot_key';
+      const isEmailDuplicate=fields.includes('email') || target==='User_email_key';
+      const message=isReadingDuplicate
+        ? 'A reading already exists for this date and slot.'
+        : isEmailDuplicate ? 'Email already registered' : 'A record with these details already exists.';
+      return res.status(409).json({message});
+    }
+    if(err.code==='P2025') return res.status(404).json({message:'Record not found.'});
+  }
   if(err instanceof SyntaxError) return res.status(400).json({message:'Invalid JSON'});
   console.error('Unexpected server error',err instanceof Error?err.name:'Unknown');
   return res.status(500).json({message:'Internal server error'});
-});
+}
+app.use(errorHandler);
 export default app;
