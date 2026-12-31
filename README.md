@@ -46,10 +46,19 @@ Other readings endpoints (same patient Bearer JWT):
 
 Invalid UUIDs or query/body values return 400; missing or other-user readings return the same 404. Each Prisma query includes the authenticated userId, and a conflicting update returns 409.
 
+## Reports API
+
+All reports require a patient Bearer JWT and a required non-future `date=YYYY-MM-DD` query parameter. Report dates use UTC calendar days.
+
+- GET /api/reports/daily?date=2026-10-15: selected day, with slot-ordered readings.
+- GET /api/reports/month-to-date?date=2026-10-15: October 1–15 inclusive.
+- GET /api/reports/monthly?date=2026-10-15: September 1–30 inclusive (whole previous month).
+
+All return HTTP 200 with `message` and `data: {from,to,highest,lowest,average,count}`. Daily also includes `readings`. Averages are rounded to one decimal; display with one decimal in the client. Empty ranges have count 0 and null statistics; daily readings is an empty array. No separate reports table is needed: all queries filter by authenticated userId and date, and reflect changes to readings immediately.
+
 ## Next implementation milestones
-- Build daily, month-to-date and previous-month report queries, handle empty states and show daily slot details.
 - Build reading forms, lists and report UI; add validation, ownership and report tests.
 - Complete demo seed with fictional readings, screenshots and README notes; review and make repository public before submitting.
 
 ## Notes
-This repository contains an adapted authentication foundation and project scaffold, not the complete assessment. AI assistance was used to adapt the starter and scaffold it; the remaining feature implementation and verification should be done and understood by the applicant. The production deployment should use HTTPS, its own secrets and safe database configuration; access-token revocation before expiry and stronger monitoring are future improvements.
+This repository contains an adapted authentication foundation and project scaffold, not the complete assessment. AI assistance was used to adapt the starter, implement the readings and reports APIs, and write and run integration tests; the applicant should review and understand the implementation before submission. The production deployment should use HTTPS, its own secrets and safe database configuration; access-token revocation before expiry and stronger monitoring are future improvements.
