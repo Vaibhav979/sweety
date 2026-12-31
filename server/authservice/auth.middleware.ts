@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
-import { AppError } from './AppError';
+import { AppError } from '../AppError';
 import { verifyAccessToken } from './tokens';
+
 
 export const verifyToken = (req:Request,_res:Response,next:NextFunction) => {
   const [scheme,token,extra] = (req.headers.authorization ?? '').split(' ');
@@ -8,3 +9,4 @@ export const verifyToken = (req:Request,_res:Response,next:NextFunction) => {
   req.user=verifyAccessToken(token);
   next();
 };
+
