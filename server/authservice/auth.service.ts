@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto';
-import { Prisma, Role } from '@prisma/client';
 import { prisma } from '../config';
 import { hashPassword, verifyPassword } from './password';
 import { AppError } from '../AppError';
@@ -8,9 +7,7 @@ import { compareRefreshToken, generateAccessToken, generateRefreshToken, hashRef
 const safeSelect={id:true,name:true,email:true,role:true,createdAt:true} as const;
 type Device={userAgent:string|null;ipAddress:string|null};
 export async function createUser(name:string,email:string,password:string) {
-  try {
-    return await prisma.user.create({data:{name,email,password:await hashPassword(password)},select:safeSelect});
-  } catch(e) {if(e instanceof Prisma.PrismaClientKnownRequestError && e.code==='P2002') throw new AppError('Email already registered',409);throw e;}
+  return prisma.user.create({data:{name,email,password:await hashPassword(password)},select:safeSelect});
 }
 function newSession(userId:string,device:Device) {
   const jti=randomUUID(),refreshToken=generateRefreshToken(userId,jti);
