@@ -17,7 +17,7 @@ Requires Node.js 22 or newer and PostgreSQL; Docker Compose is an optional local
 Never commit .env files, private keys, real patient data or credentials. Local Compose password and demo account are for local development only.
 
 ## Readings schema and migrations
-`GlucoseReading` stores a calendar date (PostgreSQL DATE), one of four enum slots, and an integer mg/dL value. The composite unique constraint prevents duplicate slots per user per day (and thereby more than four readings). The migration adds a PostgreSQL CHECK for 40–600 mg/dL. Validate required/whole-number values and future dates in the API, with clear error messages.
+`GlucoseReading` stores a calendar date (PostgreSQL DATE), one of four enum slots, and an integer mg/dL value. The composite unique constraint prevents duplicate slots per user per day (and thereby more than four readings). The migration adds a PostgreSQL CHECK for 40–600 mg/dL. The create-reading endpoint validates required/whole-number values and future dates, with clear Zod field errors.
 
 Use `npm run db:migrate` on a fresh database to apply both migrations. For an existing local database created using the older `db:push` setup, first back it up and verify it exactly matches the original User/Session schema and has no migration history; then from `server/` run `npx prisma migrate resolve --applied 20261231000100_auth_baseline --schema schema.prisma` before `npm run db:migrate`. Do not reset a database containing data. Use migrations rather than `db push` so the custom SQL constraint is applied.
 
@@ -28,8 +28,18 @@ Use `npm run db:migrate` on a fresh database to apply both migrations. For an ex
 - GET /api/auth/me: Bearer JWT + user role middleware; returns only safe current-user data.
 - POST /api/auth/logout: revokes refresh session and clears cookie. Existing short-lived access JWT expires naturally.
 
+## Readings API
+
+`POST /api/readings` requires a patient Bearer access JWT. Send JSON:
+
+```json
+{"date":"2026-10-15","slot":"AFTER_LUNCH","value":120}
+```
+
+The date must be a real calendar date in YYYY-MM-DD format, not later than today's UTC date (a documented timezone assumption for this MVP). Values must be integer JSON numbers between 40 and 600. Valid slots: MORNING_FASTING, AFTER_BREAKFAST, AFTER_LUNCH, AFTER_DINNER. Owner identity comes exclusively from the verified JWT; extra request fields are rejected. Returns 200 with a message and the stored reading. Duplicate slots return 409 via the database unique constraint; invalid inputs return 400 with field errors; unauthenticated requests return 401 and non-patient roles return 403. Express 5 forwards rejected async controllers to the shared error handler.
+
 ## Next implementation milestones
-- Build authenticated readings CRUD and validate date, slot and integer glucose bounds. Always derive userId from the verified token, never a client-supplied owner.
+- Add authenticated view, edit and delete operations; scope every query by the verified token userId.
 - Build daily, month-to-date and previous-month report queries, handle empty states and show daily slot details.
 - Build reading forms, lists and report UI; add validation, ownership and report tests.
 - Complete demo seed with fictional readings, screenshots and README notes; review and make repository public before submitting.
