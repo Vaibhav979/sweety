@@ -1,3 +1,3 @@
 # Server
 
-Express API and PostgreSQL auth foundation. See the root README for local setup.
+Express API with authentication, readings and reports. See the [root README](../README.md) for local setup and tests.
