@@ -17,3 +17,18 @@ export const createReadingSchema = z.object({
 }).strict();
 
 export type CreateReadingInput = z.infer<typeof createReadingSchema>;
+
+export const readingIdSchema = z.object({
+  id: z.uuid({ error: 'Invalid reading ID.' }),
+}).strict();
+
+export const listReadingsSchema = z.object({
+  date: createReadingSchema.shape.date.optional(),
+}).strict();
+
+export const updateReadingSchema = createReadingSchema.partial().refine(
+  input => Object.values(input).some(value => value !== undefined),
+  { message: 'Provide at least one field to update.' },
+);
+
+export type UpdateReadingInput = z.infer<typeof updateReadingSchema>;

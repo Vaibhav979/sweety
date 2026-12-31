@@ -1,7 +1,6 @@
-import { CreateReadingInput } from './readings.schema';
+import { CreateReadingInput, UpdateReadingInput } from './readings.schema';
 import * as repo from './readings.repository';
 
-export type UpdateReadingInput = Partial<CreateReadingInput>;
 
 function toDbDate(date: string): Date {
   return new Date(`${date}T00:00:00.000Z`);
