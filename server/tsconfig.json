@@ -1,1 +1,1 @@
-{"compilerOptions":{"target":"ES2022","module":"CommonJS","rootDir":".","outDir":"dist","strict":true,"esModuleInterop":true,"skipLibCheck":true},"include":["*.ts","authservice/**/*.ts"],"exclude":["**/*.test.ts","dist","node_modules"]}
+{"compilerOptions":{"target":"ES2022","module":"CommonJS","rootDir":".","outDir":"dist","strict":true,"esModuleInterop":true,"skipLibCheck":true},"include":["*.ts","authservice/**/*.ts","readings/**/*.ts"],"exclude":["**/*.test.ts","dist","node_modules"]}
