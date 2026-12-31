@@ -1,8 +1,8 @@
 import {beforeAll,afterAll,describe,it,expect} from 'vitest';
 import request from 'supertest';
 import {randomUUID} from 'node:crypto';
-import app from './app';
-import {prisma,env} from './config';
+import app from '../app';
+import {prisma,env} from '../config';
 const email='test-'+randomUUID()+'@example.test';
 const password='SecureTest123!';
 let userId:string;

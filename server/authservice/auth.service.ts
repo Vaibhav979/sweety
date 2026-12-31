@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { Prisma, Role } from '@prisma/client';
-import { prisma } from './config';
+import { prisma } from '../config';
 import { hashPassword, verifyPassword } from './password';
-import { AppError } from './AppError';
+import { AppError } from '../AppError';
 import { compareRefreshToken, generateAccessToken, generateRefreshToken, hashRefreshToken, verifyRefreshToken } from './tokens';
 
 const safeSelect={id:true,name:true,email:true,role:true,createdAt:true} as const;

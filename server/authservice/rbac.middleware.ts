@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { Role } from "@prisma/client";
-import { AppError } from "./AppError";
+import { AppError } from "../AppError";
 
 export const authorize = (...allowedRoles: Role[]) => (
     req: Request,

@@ -1,8 +1,8 @@
 import jwt from "jsonwebtoken";
 import { createHash, timingSafeEqual } from "node:crypto";
-import { privateKey, publicKey, env } from "./config";
+import { privateKey, publicKey, env } from "../config";
 import { Role } from "@prisma/client";
-import { AppError } from "./AppError";
+import { AppError } from "../AppError";
 import { z } from "zod";
 const accessClaims = z.object({id:z.uuid(),role:z.enum(Role)});
 const refreshClaims = z.object({id:z.uuid(),jti:z.uuid()});

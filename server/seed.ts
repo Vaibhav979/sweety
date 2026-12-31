@@ -1,5 +1,5 @@
 import {prisma} from './config';
-import {hashPassword} from './password';
+import {hashPassword} from './authservice/password';
 // Local demonstration only: do not run against a public deployment.
 async function seed(){
   if(process.env.NODE_ENV==='production') throw new Error('Demo seed disabled in production');

@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { AppError } from './AppError';
+import { AppError } from '../AppError';
 import { verifyAccessToken } from './tokens';
 
 export const verifyToken = (req:Request,_res:Response,next:NextFunction) => {

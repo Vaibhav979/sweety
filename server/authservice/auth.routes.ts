@@ -1,7 +1,7 @@
 import { Router, Request } from 'express';
 import rateLimit from 'express-rate-limit';
 import { Role } from '@prisma/client';
-import { env } from './config';
+import { env } from '../config';
 import { registerSchema, loginSchema } from './auth.schema';
 import { createUser, loginUser, refreshUser, logoutUser, getCurrentUser } from './auth.service';
 import { verifyToken } from './auth.middleware';
