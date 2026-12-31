@@ -3,7 +3,7 @@ import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import {ZodError} from 'zod';
 import {AppError} from './AppError';
-import authRoutes from './auth.routes';
+import authRoutes from './authservice/auth.routes';
 const app=express();
 app.disable('x-powered-by');
 app.use(helmet());
