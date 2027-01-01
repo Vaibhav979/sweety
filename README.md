@@ -2,7 +2,16 @@
 
 A personal blood glucose tracker with private readings and daily, month-to-date and previous-month reports.
 
-**Stack:** React, TypeScript, Express, PostgreSQL and Prisma.
+**Live demo:** [sweety-azure.vercel.app](https://sweety-azure.vercel.app) · Evaluation only; use fictional account details and sample readings.
+
+**Stack:** React, TypeScript, Express 5, Prisma and PostgreSQL.
+
+## Features
+
+- Signup/login with bcrypt, JWT access tokens and rotating refresh cookies.
+- Private readings CRUD: four daily slots, value/date validation and duplicate prevention.
+- Daily, month-to-date and previous-month reports with min/max/average/count and empty states.
+- Responsive dashboard, repeatable demo seed and 40 backend integration tests.
 
 ## Local setup
 
@@ -64,18 +73,22 @@ npm test
 npm run build
 ```
 
-The tests cover authentication, validation, ownership, CRUD and reports. Build the frontend with `cd client && npm run build` from the repository root.
+The 40 backend tests cover authentication, validation, ownership, CRUD and reports. The deployed application was also verified through its public API and a browser (registration, reading entry, report updates and session restoration). Build the frontend with `cd client && npm run build` from the repository root.
 
 ## Notes
 
 - Calendar dates are interpreted in UTC. Empty reports return null statistics and a count of zero.
 - Reading and report queries are scoped to the authenticated patient. The composite unique key enforces one reading per slot per day; a database CHECK enforces the glucose range.
 - The backend is a modular monolith. Authentication is adapted from the existing [Auth Service](https://github.com/Vaibhav979/Auth-Service); AI assistance was used for implementation and tests.
-- Required features are implemented; future improvements could include charts, pagination and stronger production monitoring.
+- Required features are implemented. Optional future improvements: pagination, charts, full-app Docker Compose, frontend form tests, Redis caching, BullMQ reminders and doctor access.
 - Demo credentials are for local use only. Never commit environment files, private keys or real patient data.
 
 ## Vercel demo deployment
 
-[Live evaluation demo](https://sweety-azure.vercel.app) (fictional data only).
+```text
+React/Vite → /api/* → Vercel Node.js function (Express) → Prisma → Neon PostgreSQL
+```
 
-The root Vercel build serves the React client and routes `/api/*` to Express. Configure a separate PostgreSQL database and set `DATABASE_URL`, `DATABASE_URL_UNPOOLED` (direct migration URL), `REFRESH_TOKEN_SECRET`, and base64-encoded RSA keys `JWT_PRIVATE_KEY_B64` / `JWT_PUBLIC_KEY_B64` as server-side environment variables. Set `VITE_PUBLIC_DEMO=true` for the hosted evaluation demo. Production builds apply migrations; local setup is unchanged. Never enter real patient information in the public evaluation deployment.
+The frontend and API share one HTTPS origin. Express and Neon run in Singapore; both hosting plans are free. GitHub `main` triggers production deployment. Production builds generate Prisma Client and apply migrations via the direct database URL.
+
+Configure `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `REFRESH_TOKEN_SECRET` and base64 RSA keys `JWT_PRIVATE_KEY_B64` / `JWT_PUBLIC_KEY_B64` in Vercel. Set `VITE_PUBLIC_DEMO=true` for a public evaluation demo. Do not use real health data. Local setup remains unchanged.
