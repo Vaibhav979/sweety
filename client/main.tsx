@@ -73,32 +73,45 @@ function App() {
     }
   }
   return (
-    <main>
-      <header>
-        <strong>Sweety</strong>
-        <span>Blood glucose tracker</span>
-      </header>
-      {loading ? (
-        <section>Checking your session…</section>
-      ) : user ? (
-        <section>
-          <h1>Welcome, {user.name}</h1>
-          <p>You're signed in as {user.email}.</p>
-          <div className="placeholder">
-            <h2>Your readings</h2>
-            <ReadingsDashboard onReadingChange={() => setReadingsRevision(v => v + 1)} />
+    <div className="app-shell">
+      <header className="topbar">
+        <div className="topbar-inner">
+          <div className="brand"><span className="brand-mark" aria-hidden="true">+</span><strong>Sweety</strong></div>
+          <div className="topbar-right">
+            <span className="product-tag">Personal glucose tracker</span>
+            {user && <div className="profile">
+              <span className="avatar" aria-hidden="true">{user.name.charAt(0).toUpperCase()}</span>
+              <span className="profile-name">{user.name}</span>
+              <button className="button secondary signout" disabled={busy} onClick={logout}>Sign out</button>
+            </div>}
           </div>
-          <ReportsDashboard revision={readingsRevision} />
-          <button disabled={busy} onClick={logout}>
-            Sign out
-          </button>
-          {error && <p role="alert">{error}</p>}
-        </section>
+        </div>
+      </header>
+      <main className={user ? "dashboard" : "auth-main"}>
+      {loading ? (
+        <section className="auth-card" role="status">Checking your session…</section>
+      ) : user ? (
+        <>
+          <div className="welcome">
+            <div>
+              <span className="eyebrow">YOUR GLUCOSE JOURNAL</span>
+              <h1>Welcome, {user.name}</h1>
+              <p>Your glucose readings, in one place.</p>
+            </div>
+          </div>
+          {error && <p className="error-message" role="alert">{error}</p>}
+          <div className="dashboard-grid">
+            <ReadingsDashboard onReadingChange={() => setReadingsRevision(v => v + 1)} />
+            <ReportsDashboard revision={readingsRevision} />
+          </div>
+          <footer>Private readings · Personal use</footer>
+        </>
       ) : (
-        <section>
+        <section className="auth-card">
+          <span className="eyebrow">YOUR GLUCOSE JOURNAL</span>
           <h1>{signup ? "Create an account" : "Welcome back"}</h1>
           <p>Sign in to your personal glucose tracker.</p>
-          <form onSubmit={submit}>
+          <form className="auth-form" onSubmit={submit}>
             {signup && (
               <label>
                 Name
@@ -125,8 +138,8 @@ function App() {
                 autoComplete={signup ? "new-password" : "current-password"}
               />
             </label>
-            {error && <p role="alert">{error}</p>}
-            <button disabled={busy}>
+            {error && <p className="error-message" role="alert">{error}</p>}
+            <button className="button primary" disabled={busy}>
               {busy ? "Please wait…" : signup ? "Register" : "Sign in"}
             </button>
           </form>
@@ -143,7 +156,8 @@ function App() {
           </button>
         </section>
       )}
-    </main>
+      </main>
+    </div>
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);
