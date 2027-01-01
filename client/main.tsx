@@ -88,6 +88,7 @@ function App() {
         </div>
       </header>
       <main className={user ? "dashboard" : "auth-main"}>
+      {import.meta.env.VITE_PUBLIC_DEMO === "true" && <p className="demo-notice">Evaluation demo only. Use fictional details and sample glucose readings, not personal or medical information.</p>}
       {loading ? (
         <section className="auth-card" role="status">Checking your session…</section>
       ) : user ? (

@@ -119,3 +119,6 @@ footer { color: var(--muted); font-size: 12px; margin-top: 26px; }
   .reading-card h3 { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+
+.demo-notice { width: 100%; max-width: 100%; padding: 10px 14px; border-radius: 9px; border: 1px solid #c8ded7; background: #fff; font-size: 13px; color: #536e65; text-align: center; margin: 0 0 18px; }
+.auth-main .demo-notice { max-width: 440px; }
