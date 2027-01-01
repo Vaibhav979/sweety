@@ -16,7 +16,7 @@ cp .env.example .env
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
-Set `REFRESH_TOKEN_SECRET` in `server/.env` to the generated value. The example database URL works with Compose; change it if using your own PostgreSQL instance.
+Set `REFRESH_TOKEN_SECRET` in `server/.env` to the generated value. Compose exposes PostgreSQL on host port 5433; the example database URL matches. Change it if using your own PostgreSQL instance.
 
 ```bash
 npm run keys
@@ -64,12 +64,12 @@ npm test
 npm run build
 ```
 
-The tests cover authentication, validation, ownership, CRUD and reports.
+The tests cover authentication, validation, ownership, CRUD and reports. Build the frontend with `cd client && npm run build` from the repository root.
 
 ## Notes
 
 - Calendar dates are interpreted in UTC. Empty reports return null statistics and a count of zero.
 - Reading and report queries are scoped to the authenticated patient. The composite unique key enforces one reading per slot per day; a database CHECK enforces the glucose range.
 - The backend is a modular monolith. Authentication is adapted from the existing [Auth Service](https://github.com/Vaibhav979/Auth-Service); AI assistance was used for implementation and tests.
-- Backend features are complete; the readings/report UI is still in progress. Future improvements could include charts, pagination and stronger production monitoring.
+- Required features are implemented; future improvements could include charts, pagination and stronger production monitoring.
 - Demo credentials are for local use only. Never commit environment files, private keys or real patient data.
