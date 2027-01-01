@@ -40,39 +40,62 @@ export default function ReportsDashboard({ revision = 0 }: { revision?: number }
     return () => { active = false; };
   }, [date, type, revision]);
 
-  return (
-    <section>
-      <h2>Reports</h2>
-      <label>Report date
-        <input type="date" value={date} max={getToday()}
-          onChange={e => setDate(e.target.value)} />
-      </label>
-      <label>Report type
-        <select value={type} onChange={e => setType(e.target.value as ReportType)}>
-          <option value="daily">Daily</option>
-          <option value="month-to-date">Month-to-date</option>
-          <option value="monthly">Previous month</option>
-        </select>
-      </label>
+  const types: { id: ReportType; label: string }[] = [
+    { id: 'daily', label: 'Daily' },
+    { id: 'month-to-date', label: 'Month-to-date' },
+    { id: 'monthly', label: 'Previous month' }
+  ];
+  const slotLabels: Record<string, string> = {
+    MORNING_FASTING: 'Morning (fasting)',
+    AFTER_BREAKFAST: 'After breakfast',
+    AFTER_LUNCH: 'After lunch',
+    AFTER_DINNER: 'After dinner'
+  };
 
-      {!date && <p>Select a report date.</p>}
-      {loading && <p>Loading report...</p>}
-      {error && <p role="alert">{error}</p>}
+  return (
+    <section className="panel reports-panel">
+      <div className="panel-heading">
+        <div><h2>Reports</h2><p className="muted">Your readings at a glance</p></div>
+        <label className="date-control">
+          <span>Report date</span>
+          <input type="date" aria-label="Report date" value={date} max={getToday()}
+            onChange={e => setDate(e.target.value)} />
+        </label>
+      </div>
+      <div className="report-tabs" role="group" aria-label="Report type">
+        {types.map(item => (
+          <button key={item.id} type="button" className={type === item.id ? 'selected' : ''}
+            aria-pressed={type === item.id} onClick={() => setType(item.id)}>
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      {!date && <p className="empty-state">Select a report date.</p>}
+      {loading && <p className="empty-state" role="status">Loading report...</p>}
+      {error && <p className="error-message" role="alert">{error}</p>}
 
       {report && <>
-        <p>{report.from} to {report.to}</p>
+        <p className="report-range">{report.from === report.to ? report.from : `${report.from} to ${report.to}`}</p>
         {report.count === 0 ? (
-          <p>No readings for this period yet.</p>
+          <div className="empty-state">No readings for this period yet.</div>
         ) : <>
-          <p>Highest: {report.highest} mg/dl</p>
-          <p>Lowest: {report.lowest} mg/dl</p>
-          <p>Average: {report.average?.toFixed(1)} mg/dl</p>
-          <p>Total readings: {report.count}</p>
-          {type === 'daily' && report.readings?.map(r => (
-            <p key={r.id}>
-              {r.slot.replaceAll('_', ' ')}: {r.value} mg/dl
-            </p>
-          ))}
+          <dl className="metrics-grid">
+            <div className="metric"><dt>Highest</dt><dd>{report.highest} <span>mg/dL</span></dd></div>
+            <div className="metric"><dt>Lowest</dt><dd>{report.lowest} <span>mg/dL</span></dd></div>
+            <div className="metric"><dt>Average</dt><dd>{report.average?.toFixed(1)} <span>mg/dL</span></dd></div>
+            <div className="metric"><dt>Total readings</dt><dd>{report.count} <span>entries</span></dd></div>
+          </dl>
+          {type === 'daily' && report.readings && (
+            <div className="daily-breakdown">
+              <h3>Daily breakdown</h3>
+              <ul>
+                {report.readings.map(r => (
+                  <li key={r.id}><span>{slotLabels[r.slot] ?? r.slot}</span><strong>{r.value} mg/dL</strong></li>
+                ))}
+              </ul>
+            </div>
+          )}
         </>}
       </>}
     </section>
