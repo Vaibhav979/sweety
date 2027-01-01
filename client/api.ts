@@ -70,3 +70,8 @@ export function deleteReading(id: string) {
     method: 'DELETE'
   });
 }
+export type ReportType = 'daily' | 'month-to-date' | 'monthly';
+
+export function getReport(type: ReportType, date: string) {
+  return api(`/reports/${type}?date=${date}`);
+}

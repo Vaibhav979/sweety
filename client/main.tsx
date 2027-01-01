@@ -3,11 +3,13 @@ import { createRoot } from "react-dom/client";
 import { api, refresh, setAccessToken } from "./api";
 import "./styles.css";
 import ReadingsDashboard from "./ReadingsDashboard";
+import ReportsDashboard from "./ReportsDashboard";
 
 type User = { id: string; name: string; email: string };
 function App() {
   const [user, setUser] = useState<User | null>(null),
     [loading, setLoading] = useState(true);
+  const [readingsRevision, setReadingsRevision] = useState(0);
   const [signup, setSignup] = useState(false),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
@@ -84,8 +86,9 @@ function App() {
           <p>You're signed in as {user.email}.</p>
           <div className="placeholder">
             <h2>Your readings</h2>
-            <ReadingsDashboard />
+            <ReadingsDashboard onReadingChange={() => setReadingsRevision(v => v + 1)} />
           </div>
+          <ReportsDashboard revision={readingsRevision} />
           <button disabled={busy} onClick={logout}>
             Sign out
           </button>

@@ -15,25 +15,33 @@ const slots = [
 
 type Reading = { id: string; slot: string; value: number };
 
-export default function ReadingsDashboard() {
+export default function ReadingsDashboard({ onReadingChange }: { onReadingChange?: () => void }) {
   const [date, setDate] = useState("");
   const [readings, setReadings] = useState<Reading[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
-    if (!date) return;
+    if (!date) {
+      setLoading(false);
+      return;
+    }
     let active = true;
     setLoading(true);
     setError("");
+    setLoadFailed(false);
 
     getReadings(date)
       .then((res) => {
         if (active) setReadings(res.data);
       })
       .catch((e) => {
-        if (active) setError(e.message);
+        if (active) {
+          setError(e.message);
+          setLoadFailed(true);
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -57,6 +65,7 @@ export default function ReadingsDashboard() {
     try {
       if (reading) await updateReading(reading.id, value);
       else await createReading(date, slot, value);
+      onReadingChange?.();
       setReadings((await getReadings(date)).data);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Save failed");
@@ -71,6 +80,7 @@ export default function ReadingsDashboard() {
     setError("");
     try {
       await deleteReading(id);
+      onReadingChange?.();
       setReadings((await getReadings(date)).data);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Delete failed");
@@ -83,10 +93,14 @@ export default function ReadingsDashboard() {
     <>
       <input
         type="date"
+        aria-label="Readings date"
         value={date}
         disabled={busy}
         onChange={(e) => {
           setReadings([]);
+          setError("");
+          setLoadFailed(false);
+          setLoading(Boolean(e.target.value));
           setDate(e.target.value);
         }}
       />
@@ -96,7 +110,7 @@ export default function ReadingsDashboard() {
         <p>Select a date.</p>
       ) : loading ? (
         <p>Loading...</p>
-      ) : (
+      ) : loadFailed ? null : (
         slots.map((slot) => {
           const reading = readings.find((r) => r.slot === slot.id);
 
@@ -110,6 +124,7 @@ export default function ReadingsDashboard() {
               >
                 <input
                   name="value"
+                  aria-label={slot.label + " glucose value"}
                   type="number"
                   required
                   min={40}
