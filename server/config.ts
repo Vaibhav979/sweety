@@ -12,5 +12,10 @@ export const env = z.object({
 }).parse(process.env);
 
 export const prisma = new PrismaClient();
-export const privateKey = readFileSync(resolve('keys/private.pem'), 'utf8');
-export const publicKey = readFileSync(resolve('keys/public.pem'), 'utf8');
+function loadKey(variable: string, file: string) {
+  const encoded = process.env[variable];
+  return encoded ? Buffer.from(encoded, 'base64').toString('utf8') : readFileSync(resolve(file), 'utf8');
+}
+
+export const privateKey = loadKey('JWT_PRIVATE_KEY_B64', 'keys/private.pem');
+export const publicKey = loadKey('JWT_PUBLIC_KEY_B64', 'keys/public.pem');
