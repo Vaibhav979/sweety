@@ -73,3 +73,9 @@ The tests cover authentication, validation, ownership, CRUD and reports. Build t
 - The backend is a modular monolith. Authentication is adapted from the existing [Auth Service](https://github.com/Vaibhav979/Auth-Service); AI assistance was used for implementation and tests.
 - Required features are implemented; future improvements could include charts, pagination and stronger production monitoring.
 - Demo credentials are for local use only. Never commit environment files, private keys or real patient data.
+
+## Vercel demo deployment
+
+[Live evaluation demo](https://sweety-azure.vercel.app) (fictional data only).
+
+The root Vercel build serves the React client and routes `/api/*` to Express. Configure a separate PostgreSQL database and set `DATABASE_URL`, `DATABASE_URL_UNPOOLED` (direct migration URL), `REFRESH_TOKEN_SECRET`, and base64-encoded RSA keys `JWT_PRIVATE_KEY_B64` / `JWT_PUBLIC_KEY_B64` as server-side environment variables. Set `VITE_PUBLIC_DEMO=true` for the hosted evaluation demo. Production builds apply migrations; local setup is unchanged. Never enter real patient information in the public evaluation deployment.
